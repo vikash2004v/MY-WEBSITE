@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FIFO Page Replacement Algorithm Simulator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    h1 {
+      color: #58a6ff;
+      margin-top: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      background: #161b22;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+    input, textarea, button {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #e6edf3;
+      width: 100%;
+    }
+    button {
+      background: #238636;
+      color: white;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #2ea043;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #304864;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #21262d;
+    }
+    .hit {
+      background: rgba(46, 160, 67, 0.2);
+    }
+    .fault {
+      background: rgba(255, 77, 79, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>FIFO Page Replacement Algorithm</h1>
+  <div class="container">
+    <label>Enter Reference String (comma or space separated):</label>
+    <textarea id="referenceString" placeholder="Example: 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1"></textarea>
+
+    <label>Enter Number of Frames:</label>
+    <input type="number" id="numFrames" value="3" min="1" max="10" />
+
+    <button onclick="simulateFIFO()">Simulate FIFO</button>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    function simulateFIFO() {
+      const refInput = document.getElementById('referenceString').value.trim();
+      if (!refInput) {
+        alert('Please enter a reference string!');
+        return;
+      }
+
+      const refs = refInput.split(/[ ,]+/).map(Number);
+      const frameCount = parseInt(document.getElementById('numFrames').value);
+      let frames = [];
+      let faults = 0;
+      let index = 0;
+
+      let tableHTML = '<table><tr><th>Reference</th>';
+      for (let i = 0; i < frameCount; i++) {
+        tableHTML += `<th>Frame ${i + 1}</th>`;
+      }
+      tableHTML += '<th>Status</th></tr>';
+
+      for (let i = 0; i < refs.length; i++) {
+        let page = refs[i];
+        let status = '';
+
+        if (!frames.includes(page)) {
+          if (frames.length < frameCount) {
+            frames.push(page);
+          } else {
+            frames[index] = page;
+            index = (index + 1) % frameCount;
+          }
+          faults++;
+          status = '<span class="fault">Page Fault</span>';
+        } else {
+          status = '<span class="hit">Page Hit</span>';
+        }
+
+        tableHTML += `<tr><td>${page}</td>`;
+        for (let j = 0; j < frameCount; j++) {
+          tableHTML += `<td>${frames[j] !== undefined ? frames[j] : ''}</td>`;
+        }
+        tableHTML += `<td>${status}</td></tr>`;
+      }
+
+      tableHTML += '</table>';
+      const faultRate = ((faults / refs.length) * 100).toFixed(2);
+
+      tableHTML += `<p><b>Total Page Faults:</b> ${faults}</p>`;
+      tableHTML += `<p><b>Fault Rate:</b> ${faultRate}%</p>`;
+
+      document.getElementById('output').innerHTML = tableHTML;
+    }
+  </script>
+</body>
+</html>
